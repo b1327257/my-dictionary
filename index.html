@@ -441,13 +441,6 @@
     line-height: 1.4;
   }
 
-  .entry-item-snippet {
-    font-size: 12.5px;
-    color: var(--ink-sub);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
 
   .entry-item-foot {
     display: flex;
@@ -572,57 +565,6 @@
     word-break: break-word;
   }
 
-  .toc-box {
-    margin: 0 0 22px;
-    padding: 10px 14px;
-    background: var(--bg-sidebar);
-    border: 1px solid var(--border-light);
-    border-radius: var(--radius-sm);
-    font-size: 13.5px;
-  }
-
-  .toc-box summary {
-    cursor: pointer;
-    font-weight: 600;
-    color: var(--ink-sub);
-    list-style: none;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-
-  .toc-box summary::-webkit-details-marker {
-    display: none;
-  }
-
-  .toc-box summary::before {
-    content: "▸";
-    display: inline-block;
-    transition: transform 0.15s;
-  }
-
-  .toc-box[open] summary::before {
-    transform: rotate(90deg);
-  }
-
-  .toc-list {
-    margin: 8px 0 2px;
-    padding: 0 0 0 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-
-  .toc-link {
-    color: var(--accent);
-    text-decoration: none;
-    font-size: 13.5px;
-    text-align: left;
-  }
-
-  .toc-link:hover {
-    text-decoration: underline;
-  }
 
   /* Rich Text Rendering */
   .rich-body {
@@ -1240,10 +1182,6 @@
         <div class="pane-scroll" id="readerScroll">
           <article class="paper-inner">
             <h2 class="reader-title" id="readerTitle"></h2>
-            <details class="toc-box hidden" id="readerToc">
-              <summary>目次</summary>
-              <ul class="toc-list" id="readerTocList"></ul>
-            </details>
             <div class="rich-body" id="readerBody"></div>
             <div class="reader-images hidden" id="readerImages"></div>
           </article>
@@ -1422,8 +1360,6 @@
     readerGenre: $("readerGenre"),
     readerDate: $("readerDate"),
     readerTitle: $("readerTitle"),
-    readerToc: $("readerToc"),
-    readerTocList: $("readerTocList"),
     readerBody: $("readerBody"),
     readerImages: $("readerImages"),
     btnReaderPin: $("btnReaderPin"),
@@ -1810,16 +1746,14 @@
       btn.type = "button";
       btn.className = "entry-item" + (entry.id === state.selectedId && state.mode !== "empty" ? " active" : "");
 
-      const snippet = stripMarkup(entry.body).slice(0, 60);
       btn.innerHTML = `
         <div class="entry-item-head">
           <span class="entry-item-title">${escapeHtml(entry.title)}</span>
           ${entry.pinned ? '<span class="entry-item-pin" aria-label="ピン留め">★</span>' : ""}
         </div>
-        ${snippet ? `<div class="entry-item-snippet">${escapeHtml(snippet)}</div>` : ""}
         <div class="entry-item-foot">
           <span class="badge">${escapeHtml(entry.genre || "未分類")}</span>
-          <span class="entry-item-date">${formatDate(entry.updatedAt)}</span>
+          <span class="entry-item-date">${formatDate(entry.createdAt || entry.updatedAt)}</span>
         </div>
       `;
       btn.addEventListener("click", () => openReader(entry.id));
@@ -1849,34 +1783,13 @@
     setPaneMode("read");
 
     els.readerGenre.textContent = entry.genre || "未分類";
-    els.readerDate.textContent = formatDate(entry.updatedAt);
+    els.readerDate.textContent = formatDate(entry.createdAt || entry.updatedAt);
     els.readerTitle.textContent = entry.title;
     els.btnReaderPin.classList.toggle("pinned", !!entry.pinned);
     els.btnReaderPin.textContent = entry.pinned ? "★" : "☆";
 
     const rendered = renderRichText(entry.body);
     els.readerBody.innerHTML = rendered.html || '<p style="color:var(--ink-muted);">解説は未入力です</p>';
-
-    if (rendered.headings.length >= 2) {
-      els.readerTocList.innerHTML = "";
-      for (const h of rendered.headings) {
-        const li = document.createElement("li");
-        const a = document.createElement("button");
-        a.type = "button";
-        a.className = "toc-link";
-        a.textContent = h.text;
-        a.addEventListener("click", () => {
-          const target = document.getElementById(h.id);
-          if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
-        });
-        li.appendChild(a);
-        els.readerTocList.appendChild(li);
-      }
-      els.readerToc.open = false;
-      els.readerToc.classList.remove("hidden");
-    } else {
-      els.readerToc.classList.add("hidden");
-    }
 
     const imgs = Array.isArray(entry.images) ? entry.images : [];
     els.readerImages.innerHTML = "";
