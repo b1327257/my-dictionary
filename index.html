@@ -4136,7 +4136,7 @@
  body: JSON.stringify({
  system_instruction: { parts: [{ text: systemPrompt }] },
  contents: [{ role: "user", parts: [{ text: userPrompt }] }],
- generationConfig: { temperature: 0.3, maxOutputTokens: 900 }
+ generationConfig: { temperature: 0.3, maxOutputTokens: 4096 }
  })
  });
 
