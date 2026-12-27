@@ -1476,17 +1476,7 @@
  }
 
 
- /* Keep dialogs above iPadOS/iOS software keyboard */
- dialog[open] {
- max-height: calc(var(--vvh, 100dvh) - 24px);
- margin-top: 12px;
- margin-bottom: auto;
- }
- dialog[open] .dialog-body {
- max-height: calc(var(--vvh, 100dvh) - 140px);
- overflow-y: auto;
- -webkit-overflow-scrolling: touch;
- }
+
 
 
  .ai-model-chips {
@@ -4397,23 +4387,23 @@
  refreshAiConfigUi();
 
 
- function updateVvhVar() {
- const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
- document.documentElement.style.setProperty("--vvh", `${Math.round(vh)}px`);
+ function resetWindowScroll() {
+ if (window.scrollX !== 0 || window.scrollY !== 0) {
+ window.scrollTo(0, 0);
  }
- updateVvhVar();
+ }
+ document.addEventListener("focusout", () => {
+ setTimeout(resetWindowScroll, 60);
+ setTimeout(resetWindowScroll, 250);
+ });
  if (window.visualViewport) {
- window.visualViewport.addEventListener("resize", updateVvhVar);
+ window.visualViewport.addEventListener("scroll", resetWindowScroll);
+ window.visualViewport.addEventListener("resize", () => {
+ setTimeout(resetWindowScroll, 60);
+ });
  }
- window.addEventListener("resize", updateVvhVar);
-
- document.addEventListener("focusin", (e) => {
- const el = e.target;
- if (el && el.closest && el.closest("dialog[open]") && (el.tagName === "INPUT" || el.tagName === "TEXTAREA")) {
- setTimeout(() => {
- try { el.scrollIntoView({ block: "center", behavior: "smooth" }); } catch {}
- }, 180);
- }
+ document.querySelectorAll("dialog").forEach((dlg) => {
+ dlg.addEventListener("close", resetWindowScroll);
  });
 
  init();
