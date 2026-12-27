@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -57,7 +57,7 @@
  height: 100%;
  overflow: hidden;
  overscroll-behavior: none;
- background: var(--bg-desk);
+ background: #efe7dd;
  color: var(--ink);
  font-family: var(--font-sans);
  font-size: 15px;
@@ -100,13 +100,13 @@
  left: 0;
  right: 0;
  width: 100%;
- height: var(--topbar-h);
+ height: calc(var(--topbar-h) + env(safe-area-inset-top, 0px));
  z-index: 40;
  display: flex;
  align-items: center;
  justify-content: space-between;
  gap: 10px;
- padding: 0 14px;
+ padding: env(safe-area-inset-top, 0px) 14px 0;
  background: #efe7dd;
  border-bottom: 1px solid var(--border);
  -webkit-backdrop-filter: none;
@@ -123,11 +123,19 @@
  .brand-mark {
  width: 34px;
  height: 34px;
- border-radius: 10px;
- background: var(--accent);
+ border-radius: 9px;
+ background: transparent;
  display: grid;
  place-items: center;
  flex-shrink: 0;
+ overflow: hidden;
+ box-shadow: 0 1px 3px rgba(47, 36, 28, 0.16);
+ }
+ .brand-mark img {
+ width: 100%;
+ height: 100%;
+ object-fit: cover;
+ display: block;
  }
 
  .brand-mark svg {
@@ -278,7 +286,7 @@
  .workspace {
  display: flex;
  flex: 1;
- margin-top: var(--topbar-h);
+ margin-top: calc(var(--topbar-h) + env(safe-area-inset-top, 0px));
  min-height: 0;
  overflow: hidden;
  }
@@ -1292,6 +1300,35 @@
 
  /* Mobile Responsive (< 768px) */
  @media (max-width: 767px) {
+ .topbar {
+ padding: env(safe-area-inset-top, 0px) 10px 0;
+ gap: 6px;
+ }
+ .brand { gap: 7px; }
+ .brand-mark { width: 28px; height: 28px; border-radius: 7px; }
+ .brand-title { font-size: 15px; letter-spacing: 0.02em; }
+ .topbar-actions { gap: 5px; flex-shrink: 0; }
+ .topbar-actions .btn-ghost {
+ width: 34px;
+ height: 34px;
+ padding: 0;
+ justify-content: center;
+ position: relative;
+ }
+ .topbar-actions .btn-primary {
+ height: 34px;
+ padding: 0 10px;
+ font-size: 13px;
+ gap: 4px;
+ }
+ #btnSync .sync-dot {
+ position: absolute;
+ top: 5px;
+ right: 5px;
+ width: 7px;
+ height: 7px;
+ border: 1.5px solid #ffffff;
+ }
  .sidebar {
  width: 100%;
  max-width: none;
@@ -1302,12 +1339,122 @@
  .app:not(.mobile-detail) .main-pane { display: none; }
  .mobile-back { display: inline-flex; }
 
- .pane-header { padding: 7px 10px; }
+ .pane-header {
+ padding: 7px 10px;
+ flex-wrap: wrap;
+ gap: 6px;
+ }
+ .pane-header .btn {
+ height: 32px;
+ padding: 0 9px;
+ font-size: 12.5px;
+ }
  .pane-scroll { padding: 16px 14px 36px; }
  .editor-scroll { padding: 10px 12px 16px; }
  .reader-title { font-size: 21px; }
  .btn-label-sm { display: none; }
  }
+
+ /* AI Lookup (Quick Dictionary) */
+ .ai-selection-fab {
+ position: fixed;
+ left: 50%;
+ bottom: max(18px, env(safe-area-inset-bottom));
+ transform: translateX(-50%);
+ z-index: 45;
+ display: inline-flex;
+ align-items: center;
+ gap: 7px;
+ max-width: calc(100vw - 32px);
+ padding: 10px 16px;
+ border-radius: 999px;
+ border: 1px solid rgba(139, 90, 43, 0.25);
+ background: var(--accent, #8b5a2b);
+ color: #fff;
+ font-size: 0.9rem;
+ font-weight: 700;
+ box-shadow: 0 8px 24px rgba(45, 32, 20, 0.26);
+ cursor: pointer;
+ -webkit-tap-highlight-color: transparent;
+ }
+ .ai-selection-fab.hidden { display: none !important; }
+ .ai-selection-fab span {
+ overflow: hidden;
+ text-overflow: ellipsis;
+ white-space: nowrap;
+ max-width: 220px;
+ }
+ .ai-lookup-form {
+ display: flex;
+ gap: 8px;
+ align-items: center;
+ }
+ .ai-lookup-form .text-input {
+ flex: 1;
+ min-width: 0;
+ }
+ .ai-context-row {
+ display: flex;
+ align-items: center;
+ gap: 8px;
+ margin-top: 8px;
+ font-size: 0.84rem;
+ color: var(--muted, #6f6257);
+ }
+ .ai-context-row.hidden { display: none; }
+ .ai-existing-hint {
+ margin-top: 10px;
+ padding: 8px 12px;
+ border-radius: 10px;
+ background: rgba(139, 90, 43, 0.09);
+ font-size: 0.86rem;
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ gap: 8px;
+ }
+ .ai-existing-hint.hidden { display: none; }
+ .ai-result-box {
+ margin-top: 12px;
+ padding: 14px;
+ border-radius: 12px;
+ border: 1px solid var(--border, #e2d8cc);
+ background: var(--surface-2, #faf6f0);
+ min-height: 110px;
+ max-height: 46vh;
+ overflow-y: auto;
+ -webkit-overflow-scrolling: touch;
+ }
+ .ai-placeholder {
+ margin: 0;
+ color: var(--muted, #6f6257);
+ font-size: 0.9rem;
+ line-height: 1.6;
+ }
+ .ai-error-box {
+ color: #b42318;
+ font-size: 0.9rem;
+ line-height: 1.6;
+ white-space: pre-wrap;
+ }
+ .ai-loading {
+ display: flex;
+ align-items: center;
+ gap: 10px;
+ color: var(--muted, #6f6257);
+ font-size: 0.92rem;
+ }
+ .ai-spinner {
+ width: 18px;
+ height: 18px;
+ border: 2.5px solid rgba(139, 90, 43, 0.25);
+ border-top-color: var(--accent, #8b5a2b);
+ border-radius: 50%;
+ animation: aiSpin 0.8s linear infinite;
+ flex-shrink: 0;
+ }
+ @keyframes aiSpin { to { transform: rotate(360deg); } }
+
 </style>
 </head>
 <body>
@@ -1315,16 +1462,17 @@
  <header class="topbar">
  <div class="brand">
  <div class="brand-mark" aria-hidden="true">
- <svg viewBox="0 0 24 24">
- <path d="M18 6.5V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2.5"/>
- <path d="M2.2 6h3.6M2.2 10h3.6M2.2 14h3.6M2.2 18h3.6"/>
- <path d="M12 17l1-3.5 5.5-5.5a1.77 1.77 0 0 1 2.5 2.5L15.5 16 12 17z"/>
- </svg>
+ <img src="data:image/png;base64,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" alt="" width="34" height="34">
  </div>
  <h1 class="brand-title">自分辞書</h1>
  </div>
  <div class="topbar-actions">
+ <button type="button" class="btn btn-ghost" id="btnAiLookup" title="AIで単語を調べる">
+ <svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z"/></svg>
+ <span class="btn-label-sm">AI調べ</span>
+ </button>
  <button type="button" class="btn btn-ghost" id="btnSync" title="クラウド同期">
+ <svg viewBox="0 0 24 24"><path d="M6.5 18h11a4 4 0 0 0 .8-7.9A5.5 5.5 0 0 0 7.6 8.3 4.2 4.2 0 0 0 6.5 18z"/></svg>
  <span class="sync-dot" id="topSyncDot"></span>
  <span class="btn-label-sm" id="topSyncLabel">同期</span>
  </button>
@@ -1527,6 +1675,29 @@
  </div>
  </div>
  <div class="data-card">
+ <h3 class="data-card-title">
+ <span>AI調べ（Gemini API）</span>
+ <span class="sync-status-pill" id="dialogAiPill">未設定</span>
+ </h3>
+ <div class="form-field">
+ <label class="form-label" for="aiApiKey">Gemini API Key</label>
+ <input type="password" id="aiApiKey" class="text-input" placeholder="AIza..." autocomplete="off">
+ </div>
+ <div class="form-field">
+ <label class="form-label" for="aiModel">モデル</label>
+ <input type="text" id="aiModel" class="text-input" list="aiModelPresets" placeholder="gemini-2.5-flash" autocomplete="off">
+ <datalist id="aiModelPresets">
+ <option value="gemini-2.5-flash"></option>
+ <option value="gemini-2.5-flash-lite"></option>
+ <option value="gemini-2.5-pro"></option>
+ </datalist>
+ </div>
+ <div class="btn-row">
+ <button type="button" class="btn btn-primary" id="btnAiConfigSave">設定を保存</button>
+ <button type="button" class="btn btn-danger" id="btnAiConfigClear">キー削除</button>
+ </div>
+ </div>
+ <div class="data-card">
  <h3 class="data-card-title">バックアップ（JSON書き出し）</h3>
  <button type="button" class="btn btn-primary" id="btnExport">JSONを書き出す</button>
  </div>
@@ -1565,6 +1736,39 @@
  <button type="button" class="btn btn-ghost" data-close="lightboxDialog">閉じる</button>
  </div>
 </dialog>
+
+<dialog id="aiLookupDialog">
+ <div class="dialog-head">
+ <h2 class="dialog-title">AIちょい調べ</h2>
+ <button type="button" class="btn-icon" data-close="aiLookupDialog" aria-label="閉じる">×</button>
+ </div>
+ <div class="dialog-body">
+ <form class="ai-lookup-form" id="aiLookupForm">
+ <input type="text" id="aiQueryInput" class="text-input" placeholder="調べたい単語・用語を入力" autocomplete="off">
+ <button type="submit" class="btn btn-primary" id="btnAiSearch">調べる</button>
+ </form>
+ <label class="ai-context-row hidden" id="aiContextRow">
+ <input type="checkbox" id="aiUseContext" checked>
+ <span id="aiContextLabel">表示中の記事を文脈に含める</span>
+ </label>
+ <div class="ai-existing-hint hidden" id="aiExistingHint">
+ <span id="aiExistingText">辞書に登録済みです</span>
+ <button type="button" class="btn btn-ghost" id="btnAiJumpExisting">項目を開く</button>
+ </div>
+ <div class="ai-result-box" id="aiResultBox">
+ <p class="ai-placeholder">知りたい言葉を入力して「調べる」を押すと、意味とポイントを簡潔に表示します。</p>
+ </div>
+ </div>
+ <div class="dialog-foot">
+ <button type="button" class="btn btn-primary hidden" id="btnAiToEntry">この内容で辞書に登録</button>
+ <button type="button" class="btn btn-ghost" data-close="aiLookupDialog">閉じる</button>
+ </div>
+</dialog>
+
+<button type="button" class="ai-selection-fab hidden" id="aiSelectionFab">
+ <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/></svg>
+ <span id="aiSelectionFabText">AIで調べる</span>
+</button>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -2993,7 +3197,7 @@
  }
  }
 
- function openEditor(entry = null, presetTitle = "") {
+ function openEditor(entry = null, presetTitle = "", presetBody = "", presetGenre = "") {
  state.editingId = entry ? entry.id : null;
  state.editingPinned = entry ? !!entry.pinned : false;
  state.editingImages = entry && Array.isArray(entry.images) ? [...entry.images] : [];
@@ -3002,11 +3206,13 @@
  els.inputTitle.value = entry ? entry.title : presetTitle;
  const defaultGenre = entry
  ? entry.genre
+ : (presetGenre && state.genres.includes(presetGenre)
+ ? presetGenre
  : (state.activeGenre !== "__all__" && state.activeGenre !== "__pinned__"
  ? state.activeGenre
- : (state.genres[0] || "未分類"));
+ : (state.genres[0] || "未分類")));
  populateGenreSelect(defaultGenre);
- els.inputBody.value = entry ? entry.body : "";
+ els.inputBody.value = entry ? entry.body : presetBody;
  els.inputBody.scrollTop = 0;
  updateEditorPinBtn();
  renderEditorImages();
@@ -3661,6 +3867,331 @@
  syncWithFirebase({ silent: true });
  }
  }
+
+
+ /* ================= AI Quick Lookup (Gemini REST API) ================= */
+ const LS_AI_CONFIG = "jibun_jisho_ai_config";
+ const DEFAULT_AI_MODEL = "gemini-2.5-flash";
+ const aiEls = {
+ btnAiLookup: $("btnAiLookup"),
+ dialog: $("aiLookupDialog"),
+ form: $("aiLookupForm"),
+ input: $("aiQueryInput"),
+ btnSearch: $("btnAiSearch"),
+ contextRow: $("aiContextRow"),
+ useContext: $("aiUseContext"),
+ contextLabel: $("aiContextLabel"),
+ existingHint: $("aiExistingHint"),
+ existingText: $("aiExistingText"),
+ btnJumpExisting: $("btnAiJumpExisting"),
+ resultBox: $("aiResultBox"),
+ btnToEntry: $("btnAiToEntry"),
+ fab: $("aiSelectionFab"),
+ fabText: $("aiSelectionFabText"),
+ cfgPill: $("dialogAiPill"),
+ cfgKey: $("aiApiKey"),
+ cfgModel: $("aiModel"),
+ btnCfgSave: $("btnAiConfigSave"),
+ btnCfgClear: $("btnAiConfigClear")
+ };
+
+ const aiState = {
+ selectedText: "",
+ lastQuery: "",
+ lastRawBody: "",
+ lastGenre: "",
+ existingEntryId: null,
+ isLoading: false
+ };
+
+ function loadAiConfig() {
+ try {
+ const raw = JSON.parse(localStorage.getItem(LS_AI_CONFIG) || "null");
+ if (!raw || typeof raw !== "object") return { apiKey: "", model: DEFAULT_AI_MODEL };
+ return {
+ apiKey: cleanConfigValue(raw.apiKey || ""),
+ model: cleanConfigValue(raw.model || "") || DEFAULT_AI_MODEL
+ };
+ } catch {
+ return { apiKey: "", model: DEFAULT_AI_MODEL };
+ }
+ }
+
+ function saveAiConfig(cfg) {
+ try {
+ localStorage.setItem(LS_AI_CONFIG, JSON.stringify({
+ apiKey: cleanConfigValue(cfg.apiKey || ""),
+ model: cleanConfigValue(cfg.model || "") || DEFAULT_AI_MODEL
+ }));
+ } catch {}
+ }
+
+ function refreshAiConfigUi() {
+ const cfg = loadAiConfig();
+ aiEls.cfgKey.value = cfg.apiKey;
+ aiEls.cfgModel.value = cfg.model || DEFAULT_AI_MODEL;
+ if (cfg.apiKey) {
+ aiEls.cfgPill.textContent = "設定済み";
+ aiEls.cfgPill.className = "sync-status-pill ok";
+ } else {
+ aiEls.cfgPill.textContent = "未設定";
+ aiEls.cfgPill.className = "sync-status-pill";
+ }
+ }
+
+ function getCurrentReaderSelection() {
+ const sel = window.getSelection ? window.getSelection() : null;
+ if (!sel || sel.isCollapsed || sel.rangeCount === 0) return "";
+ const text = sel.toString().replace(/\s+/g, " ").trim();
+ if (!text || text.length > 48) return "";
+ const anchor = sel.anchorNode;
+ const focus = sel.focusNode;
+ const inReader = (anchor && els.readerBody.contains(anchor)) || (focus && els.readerBody.contains(focus));
+ return inReader ? text : "";
+ }
+
+ function updateSelectionFab() {
+ if (state.mode !== "read" || aiEls.dialog.open) {
+ aiEls.fab.classList.add("hidden");
+ aiState.selectedText = "";
+ return;
+ }
+ const text = getCurrentReaderSelection();
+ if (text) {
+ aiState.selectedText = text;
+ aiEls.fabText.textContent = `「${text}」をAIで調べる`;
+ aiEls.fab.classList.remove("hidden");
+ } else {
+ aiState.selectedText = "";
+ aiEls.fab.classList.add("hidden");
+ }
+ }
+
+ function checkExistingDictionaryEntry(term) {
+ const norm = term.trim().toLowerCase();
+ if (!norm) {
+ aiState.existingEntryId = null;
+ aiEls.existingHint.classList.add("hidden");
+ return;
+ }
+ const hit = state.entries.find((e) => (e.title || "").trim().toLowerCase() === norm);
+ if (hit) {
+ aiState.existingEntryId = hit.id;
+ aiEls.existingText.textContent = `「${hit.title}」は辞書に登録済みです`;
+ aiEls.existingHint.classList.remove("hidden");
+ } else {
+ aiState.existingEntryId = null;
+ aiEls.existingHint.classList.add("hidden");
+ }
+ }
+
+ function openAiLookup(initialQuery = "", autoRun = false) {
+ aiEls.fab.classList.add("hidden");
+ const activeEntry = state.selectedId ? state.entries.find((e) => e.id === state.selectedId) : null;
+ if (activeEntry && state.mode === "read") {
+ aiEls.contextLabel.textContent = `「${activeEntry.title}」(${activeEntry.genre}) を文脈に含める`;
+ aiEls.contextRow.classList.remove("hidden");
+ } else {
+ aiEls.contextRow.classList.add("hidden");
+ }
+
+ const q = initialQuery.trim();
+ if (q) {
+ aiEls.input.value = q;
+ }
+ checkExistingDictionaryEntry(aiEls.input.value);
+
+ const cfg = loadAiConfig();
+ if (!cfg.apiKey) {
+ aiEls.btnToEntry.classList.add("hidden");
+ aiEls.resultBox.innerHTML = `<p class="ai-placeholder">Gemini API キーが未設定です。データ設定画面でキーを登録すると使えます。</p><div style="margin-top:10px;"><button type="button" class="btn btn-primary" id="btnAiOpenSettings">設定を開く</button></div>`;
+ const openBtn = $("btnAiOpenSettings");
+ if (openBtn) {
+ openBtn.addEventListener("click", () => {
+ aiEls.dialog.close();
+ refreshAiConfigUi();
+ els.dataDialog.showModal();
+ setTimeout(() => aiEls.cfgKey.focus(), 60);
+ });
+ }
+ } else if (!autoRun && !aiState.lastRawBody) {
+ aiEls.btnToEntry.classList.add("hidden");
+ aiEls.resultBox.innerHTML = `<p class="ai-placeholder">知りたい言葉を入力して「調べる」を押すと、意味とポイントを簡潔に表示します。</p>`;
+ }
+
+ if (!aiEls.dialog.open) {
+ aiEls.dialog.showModal();
+ }
+
+ if (autoRun && q && cfg.apiKey) {
+ runAiLookup(q);
+ } else if (!q) {
+ setTimeout(() => aiEls.input.focus(), 50);
+ }
+ }
+
+ async function runAiLookup(query) {
+ const term = query.trim();
+ if (!term || aiState.isLoading) return;
+ const cfg = loadAiConfig();
+ if (!cfg.apiKey) {
+ openAiLookup(term, false);
+ return;
+ }
+
+ checkExistingDictionaryEntry(term);
+ aiState.isLoading = true;
+ aiEls.btnSearch.disabled = true;
+ aiEls.btnToEntry.classList.add("hidden");
+ aiEls.resultBox.innerHTML = `<div class="ai-loading"><span class="ai-spinner"></span><span>「${escapeHtml(term)}」を調べています…</span></div>`;
+
+ const activeEntry = (state.selectedId && state.mode === "read")
+ ? state.entries.find((e) => e.id === state.selectedId)
+ : null;
+ const useCtx = activeEntry && aiEls.useContext.checked;
+ aiState.lastGenre = activeEntry ? activeEntry.genre : "";
+
+ const systemPrompt = [
+ "あなたは個人用辞書アプリ『自分辞書』のクイック解説アシスタントです。",
+ "ユーザーが調べた言葉の意味と要点を、正確かつ簡潔に日本語で解説してください。",
+ "出力はそのまま自分辞書の本文として登録できるよう、以下の記法のみを使って250〜450字程度でまとめてください。",
+ "・見出し: ## 意味 / ## ポイント（最大2〜3個）",
+ "・箇条書き: - 項目（ネストなし）",
+ "・強調: **太字**、!!赤文字!!（最重要語）、==マーカー==（要点）",
+ "・関連語リンク: [[関連語]]（1〜3個まで）",
+ "・Markdownの表、コードブロック、前置きや挨拶は一切書かないでください。"
+ ].join("\n");
+
+ const userPrompt = useCtx
+ ? `用語: ${term}\n参考文脈（現在読んでいる記事）: タイトル「${activeEntry.title}」／ジャンル「${activeEntry.genre}」\nこの文脈をふまえて意味と要点を解説してください。`
+ : `用語: ${term}\n意味と要点を解説してください。`;
+
+ try {
+ const model = cfg.model || DEFAULT_AI_MODEL;
+ const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(cfg.apiKey)}`;
+ const res = await fetch(url, {
+ method: "POST",
+ headers: { "Content-Type": "application/json" },
+ body: JSON.stringify({
+ system_instruction: { parts: [{ text: systemPrompt }] },
+ contents: [{ role: "user", parts: [{ text: userPrompt }] }],
+ generationConfig: { temperature: 0.3, maxOutputTokens: 900 }
+ })
+ });
+
+ const data = await res.json().catch(() => ({}));
+ if (!res.ok) {
+ const msg = (data && data.error && data.error.message) ? data.error.message : res.statusText;
+ throw new Error(`HTTP ${res.status}: ${msg}`);
+ }
+
+ const parts = data?.candidates?.[0]?.content?.parts || [];
+ const text = parts.map((p) => p.text || "").join("").trim();
+ if (!text) {
+ throw new Error("回答が空でした。別の表現で試してください。");
+ }
+
+ aiState.lastQuery = term;
+ aiState.lastRawBody = text;
+ aiEls.resultBox.innerHTML = `<div class="rich-body">${renderRichText(text)}</div>`;
+ aiEls.btnToEntry.classList.remove("hidden");
+ } catch (err) {
+ aiState.lastRawBody = "";
+ aiEls.btnToEntry.classList.add("hidden");
+ aiEls.resultBox.innerHTML = `<div class="ai-error-box">取得に失敗しました。\n${escapeHtml(err.message || String(err))}</div>`;
+ } finally {
+ aiState.isLoading = false;
+ aiEls.btnSearch.disabled = false;
+ }
+ }
+
+ // Event bindings for AI Lookup
+ document.addEventListener("selectionchange", () => {
+ clearTimeout(updateSelectionFab._t);
+ updateSelectionFab._t = setTimeout(updateSelectionFab, 140);
+ });
+
+ ["mousedown", "touchstart"].forEach((ev) => {
+ aiEls.fab.addEventListener(ev, (e) => {
+ e.preventDefault();
+ const chosen = aiState.selectedText || getCurrentReaderSelection();
+ if (chosen) {
+ openAiLookup(chosen, true);
+ }
+ }, { passive: false });
+ });
+
+ aiEls.btnAiLookup.addEventListener("mousedown", (e) => {
+ e.preventDefault();
+ });
+ aiEls.btnAiLookup.addEventListener("click", () => {
+ const chosen = aiState.selectedText || getCurrentReaderSelection();
+ openAiLookup(chosen, Boolean(chosen));
+ });
+
+ aiEls.form.addEventListener("submit", (e) => {
+ e.preventDefault();
+ runAiLookup(aiEls.input.value);
+ });
+
+ aiEls.btnJumpExisting.addEventListener("click", () => {
+ if (!aiState.existingEntryId) return;
+ aiEls.dialog.close();
+ openReader(aiState.existingEntryId, { pushHistory: true });
+ });
+
+ aiEls.btnToEntry.addEventListener("click", () => {
+ if (!aiState.lastQuery || !aiState.lastRawBody) return;
+ aiEls.dialog.close();
+ openEditor(null, aiState.lastQuery, aiState.lastRawBody, aiState.lastGenre);
+ showToast("下書きを入力しました。確認して保存してください");
+ });
+
+ aiEls.resultBox.addEventListener("click", (e) => {
+ const jumpBtn = e.target.closest("[data-jump-id]");
+ if (jumpBtn) {
+ aiEls.dialog.close();
+ openReader(jumpBtn.dataset.jumpId, { pushHistory: true });
+ return;
+ }
+ const createBtn = e.target.closest("[data-create-title]");
+ if (createBtn) {
+ const targetTitle = createBtn.dataset.createTitle || "";
+ if (targetTitle) {
+ aiEls.input.value = targetTitle;
+ runAiLookup(targetTitle);
+ }
+ }
+ });
+
+ aiEls.dialog.addEventListener("click", (e) => {
+ if (e.target === aiEls.dialog) aiEls.dialog.close();
+ });
+
+ els.btnData.addEventListener("click", () => {
+ refreshAiConfigUi();
+ });
+
+ aiEls.btnCfgSave.addEventListener("click", () => {
+ const key = cleanConfigValue(aiEls.cfgKey.value);
+ const model = cleanConfigValue(aiEls.cfgModel.value) || DEFAULT_AI_MODEL;
+ if (!key) {
+ showToast("Gemini API Key を入力してください", true);
+ aiEls.cfgKey.focus();
+ return;
+ }
+ saveAiConfig({ apiKey: key, model });
+ refreshAiConfigUi();
+ showToast("Gemini API 設定を保存しました");
+ });
+
+ aiEls.btnCfgClear.addEventListener("click", () => {
+ try { localStorage.removeItem(LS_AI_CONFIG); } catch {}
+ refreshAiConfigUi();
+ showToast("Gemini API キーを削除しました");
+ });
+
+ refreshAiConfigUi();
 
  init();
 })();
