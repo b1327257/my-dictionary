@@ -1475,6 +1475,19 @@
  border-radius: 8px;
  }
 
+
+ /* Keep dialogs above iPadOS/iOS software keyboard */
+ dialog[open] {
+ max-height: calc(var(--vvh, 100dvh) - 24px);
+ margin-top: 12px;
+ margin-bottom: auto;
+ }
+ dialog[open] .dialog-body {
+ max-height: calc(var(--vvh, 100dvh) - 140px);
+ overflow-y: auto;
+ -webkit-overflow-scrolling: touch;
+ }
+
 </style>
 </head>
 <body>
@@ -1705,15 +1718,15 @@
  </h3>
  <div class="form-field">
  <label class="form-label" for="aiApiKey">Gemini API Key</label>
- <input type="password" id="aiApiKey" class="text-input" placeholder="AIza..." autocomplete="off">
+ <input type="password" id="aiApiKey" class="text-input" placeholder="AIza..." autocomplete="new-password">
  </div>
  <div class="form-field">
  <label class="form-label" for="aiModel">モデル</label>
- <input type="text" id="aiModel" class="text-input" list="aiModelPresets" placeholder="gemini-2.5-flash" autocomplete="off">
+ <input type="text" id="aiModel" class="text-input" list="aiModelPresets" placeholder="gemini-3.5-flash" autocomplete="off">
  <datalist id="aiModelPresets">
- <option value="gemini-2.5-flash"></option>
- <option value="gemini-2.5-flash-lite"></option>
- <option value="gemini-2.5-pro"></option>
+ <option value="gemini-3.5-flash"></option>
+ <option value="gemini-3.5-flash-lite"></option>
+ <option value="gemini-3.8-flash"></option>
  </datalist>
  </div>
  <div class="btn-row">
@@ -3895,7 +3908,7 @@
 
  /* ================= AI Quick Lookup (Gemini REST API) ================= */
  const LS_AI_CONFIG = "jibun_jisho_ai_config";
- const DEFAULT_AI_MODEL = "gemini-2.5-flash";
+ const DEFAULT_AI_MODEL = "gemini-3.5-flash";
  const aiEls = {
  btnAiLookup: $("btnAiLookup"),
  dialog: $("aiLookupDialog"),
@@ -3932,9 +3945,13 @@
  try {
  const raw = JSON.parse(localStorage.getItem(LS_AI_CONFIG) || "null");
  if (!raw || typeof raw !== "object") return { apiKey: "", model: DEFAULT_AI_MODEL };
+ let model = cleanConfigValue(raw.model || "") || DEFAULT_AI_MODEL;
+ if (/^gemini-2\.5-(flash|pro)$/i.test(model)) {
+ model = DEFAULT_AI_MODEL;
+ }
  return {
  apiKey: cleanConfigValue(raw.apiKey || ""),
- model: cleanConfigValue(raw.model || "") || DEFAULT_AI_MODEL
+ model
  };
  } catch {
  return { apiKey: "", model: DEFAULT_AI_MODEL };
@@ -4327,6 +4344,26 @@
  });
 
  refreshAiConfigUi();
+
+
+ function updateVvhVar() {
+ const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+ document.documentElement.style.setProperty("--vvh", `${Math.round(vh)}px`);
+ }
+ updateVvhVar();
+ if (window.visualViewport) {
+ window.visualViewport.addEventListener("resize", updateVvhVar);
+ }
+ window.addEventListener("resize", updateVvhVar);
+
+ document.addEventListener("focusin", (e) => {
+ const el = e.target;
+ if (el && el.closest && el.closest("dialog[open]") && (el.tagName === "INPUT" || el.tagName === "TEXTAREA")) {
+ setTimeout(() => {
+ try { el.scrollIntoView({ block: "center", behavior: "smooth" }); } catch {}
+ }, 180);
+ }
+ });
 
  init();
 })();
